@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch Radar: pre-token protocols ranked by implied value</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#board">Skip to the board</a>
+<main id="board" tabindex="-1" aria-busy="true">
+  <header class="head">
+    <div class="head-top">
+      <div>
+        <h1>LAUNCH RADAR</h1>
+        <p class="sub">Pre-token protocols, ranked by what a launch would be worth — and whether farming one pays.</p>
+      </div>
+      <div class="head-meta" id="head-meta"></div>
+    </div>
+    <p class="model-line" id="model-line"></p>
+  </header>
+
+  <section class="kpis" id="kpis" aria-label="Headline numbers"></section>
+
+  <section class="ledger" id="ledger" aria-label="Protocol accounting"></section>
+
+  <section class="evidence" id="evidence" aria-label="Out-of-sample evidence"></section>
+
+  <section class="integrity" id="integrity" aria-label="Integrity checks"></section>
+
+  <section class="formula" id="formula" aria-label="How the figure is made"></section>
+
+  <section class="controls" id="controls" aria-label="Board controls">
+    <div class="tabs" id="verdict-tabs" role="tablist" aria-label="Filter by farm verdict"></div>
+    <div class="filters">
+      <label>Tier <select id="f-tier"></select></label>
+      <label>Category <select id="f-cat"></select></label>
+      <label>Chain <select id="f-chain"></select></label>
+      <label>Sort <select id="f-sort">
+        <option value="implied">Implied value, high to low</option>
+        <option value="net">Net per hour, high to low</option>
+        <option value="tvl">TVL, high to low</option>
+        <option value="odds">Token odds, high to low</option>
+      </select></label>
+      <label class="search">Search <input id="f-q" type="search" placeholder="protocol name or slug" autocomplete="off"></label>
+    </div>
+  </section>
+
+  <section class="table-wrap">
+    <table class="board" id="board-table">
+      <thead><tr>
+        <th class="c-rank">#</th><th class="c-range">Range</th><th class="c-name">Protocol</th>
+        <th class="c-num">TVL</th><th class="c-num">7d</th><th class="c-num">No-token age</th>
+        <th class="c-num">Token odds</th><th class="c-num">If it launches</th>
+        <th class="c-num">Implied value</th><th class="c-verdict">Verdict · net of fees</th><th class="c-num">Net / hour</th>
+      </tr></thead>
+      <tbody id="board-body"></tbody>
+    </table>
+    <p class="count" id="row-count"></p>
+  </section>
+
+  <section class="detail" id="detail" aria-label="Protocol detail" hidden></section>
+
+  <section class="live" id="live" aria-label="Live token protocols"></section>
+
+  <footer class="foot" id="foot"></footer>
+</main>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
