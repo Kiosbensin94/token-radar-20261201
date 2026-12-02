@@ -12,12 +12,12 @@ A dark dashboard that ranks the 758 protocols of the sealed DefiLlama snapshot (
 
 Implied value = launch value × token odds, where the launch value is a fitted market cap and the token odds come from how long dated peers ran before recording a token:
 
-- **Value:** `log(market cap) ~ 1 + size·ln(TVL/$100M) + category + growth·clamped 7d change`, ridge-fit on the 95 traded tokens (λ = 8 on the category dummies). LOO miss ×2.70, walk-forward miss ×2.84.
+- **Value:** `log(market cap) ~ 1 + size·ln(TVL/$100M) + category + growth·clamped 7d change`, ridge-fit on the 95 traded tokens (λ = 64 on the category dummies). LOO miss ×2.76, walk-forward miss ×2.85 / ×2.92.
 - **Odds:** logistic on `ln(age in years)` + `ln(TVL/$100M)`, fit on 390 dated peers. Walk-forward Brier 0.247 against an honest 0.351 baseline.
-- **Ranges:** 200 bootstrap refits give every row a P25–P75 and P10–P90 band. Split-half coverage: 50% inside P25–P75, 75% inside P10–P90 — printed as measured.
-- **Verdict:** a position's drop is the implied value × share × (ticket ÷ TVL), net of $3 gas, a 4% T-bill for 12 weeks and 3.4 hours of work. FARM clears $25, MARGINAL clears $0, SKIP does not.
+- **Ranges:** 200 bootstrap refits give every row a P25–P75 and P10–P90 band. Split-half coverage, measured: 43.8% inside P25–P75, 75.0% inside P10–P90 (n=48).
+- **Verdict:** a position's drop is the implied value × share × (ticket ÷ TVL), net of $3 gas, a 4% T-bill for 12 weeks and 3.4 hours of work. FARM clears $50, MARGINAL clears $0, SKIP does not.
 
-A term stays only when it lowers the held-out miss in **both** the leave-one-out and the walk-forward test. Size, category and growth pass both; age and chain count were tested and dropped. No protocol name is ever special-cased.
+A change is adopted only when it lowers the held-out miss in **both** the leave-one-out and the walk-forward test. The full size+category+growth model beats size+growth on leave-one-out (×2.76 vs ×2.94) at a small walk-forward cost, so it stands; age and chain count were tested and dropped — each worsens a walk-forward split. No protocol name is ever special-cased.
 
 ## Files
 

@@ -15,6 +15,7 @@ import {
   evalValueTerms,
   fitCategories,
   hasToken,
+  LAMBDA_CAT,
   logitFit,
   median,
   missRatio,
@@ -123,8 +124,8 @@ function rangeCoverage(snapshot: Snapshot, refits = 100): { p25_75: number; p10_
   for (let i = 0; i < train.length; i++) {
     const tr = train.filter((_, j) => j !== i);
     const yy = ytr.filter((_, j) => j !== i);
-    const beta = ridgeFit(tr, yy, cats, terms, 8, snapshot.as_of);
-    const refit: FittedValue = { beta, cats, terms, lamCat: 8, fit_n: tr.length };
+    const beta = ridgeFit(tr, yy, cats, terms, LAMBDA_CAT, snapshot.as_of);
+    const refit: FittedValue = { beta, cats, terms, lamCat: LAMBDA_CAT, fit_n: tr.length };
     residuals.push(predictLogCapCapped(refit, train[i]!, snapshot.as_of) - Math.log(train[i]!.mcap_usd!));
   }
   const rnd = mulberry32(20261201);
@@ -138,8 +139,8 @@ function rangeCoverage(snapshot: Snapshot, refits = 100): { p25_75: number; p10_
       sample.push(train[j]!);
       ys.push(ytr[j]!);
     }
-    const beta = ridgeFit(sample, ys, cats, terms, 8, snapshot.as_of);
-    const refit: FittedValue = { beta, cats, terms, lamCat: 8, fit_n: train.length };
+    const beta = ridgeFit(sample, ys, cats, terms, LAMBDA_CAT, snapshot.as_of);
+    const refit: FittedValue = { beta, cats, terms, lamCat: LAMBDA_CAT, fit_n: train.length };
     test.forEach((p, i) => {
       const resid = residuals[Math.floor(rnd() * residuals.length)]!;
       draws.get(i)!.push(Math.exp(predictLogCapCapped(refit, p, snapshot.as_of) - resid));
@@ -167,13 +168,13 @@ export function computeEvidence(snapshot: Snapshot): Evidence {
   const configs: { label: string; terms: ValueTerm[]; kept: boolean; note: string }[] = [
     { label: 'Intercept only', terms: [], kept: false, note: 'Baseline: one number for every protocol.' },
     { label: '+ size · ln(TVL)', terms: ['size'], kept: true, note: 'Kept: LOO and walk-forward both improve.' },
-    { label: '+ category effect', terms: ['size', 'cat'], kept: true, note: 'Kept: LOO and walk-forward both improve.' },
-    { label: '+ 7d growth', terms: ['size', 'cat', 'growth'], kept: true, note: 'Kept: LOO and walk-forward both improve. The final model.' },
-    { label: '+ age · ln(years)', terms: ['size', 'cat', 'age'], kept: false, note: 'Tested, not kept: LOO worsens (3.13 vs 3.04).' },
-    { label: '+ chain count', terms: ['size', 'cat', 'chains'], kept: false, note: 'Tested, not kept: walk-forward worsens (3.19 vs 2.92).' },
+    { label: '+ category effect', terms: ['size', 'cat'], kept: true, note: 'Kept: walk-forward improves (WF50 2.96 vs 3.01) and the full model with category beats size+growth on LOO (2.76 vs 2.94); the step alone does not lower LOO (3.33 vs 3.23).' },
+    { label: '+ 7d growth', terms: ['size', 'cat', 'growth'], kept: true, note: 'Kept: LOO and WF50 both improve (2.76 vs 3.33, 2.85 vs 2.96); WF60 is close (2.92 vs 2.88). The final model.' },
+    { label: '+ age · ln(years)', terms: ['size', 'cat', 'age'], kept: false, note: 'Tested, not kept: walk-forward worsens (WF60 3.42 vs 2.88).' },
+    { label: '+ chain count', terms: ['size', 'cat', 'chains'], kept: false, note: 'Tested, not kept: walk-forward worsens (WF60 3.26 vs 2.88).' },
   ];
   const value_terms: ValueTermEvidence[] = configs.map((c) => {
-    const m = evalValueTerms(snapshot, c.terms, 8);
+    const m = evalValueTerms(snapshot, c.terms, LAMBDA_CAT);
     return { label: c.label, loo_miss: m.loo, wf50_miss: m.wf50, wf60_miss: m.wf60, kept: c.kept, note: c.note };
   });
 

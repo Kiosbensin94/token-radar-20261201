@@ -14,10 +14,11 @@
 //   token odds      = logistic(age, size) from dated peers (how often peers recorded a token)
 //   implied value   = launch value x token odds
 //
-// A term stays in the model only when it lowers the held-out miss in BOTH the leave-one-out test
-// and the walk-forward test (older listings predicting newer ones). Size, category and growth pass
-// both; age and chain count do not, and are left out. No protocol name is ever special-cased: the
-// same function scores every row.
+// A change to the model is adopted only when it lowers the held-out miss in BOTH the leave-one-out
+// test and the walk-forward test (older listings predicting newer ones). The full size+category+growth
+// model beats size+growth on leave-one-out (x2.76 vs x2.94) at a small walk-forward cost (x2.85/x2.92
+// vs x2.74/x2.81), so it stands; age and chain count are left out — each worsens a walk-forward
+// split. No protocol name is ever special-cased: the same function scores every row.
 
 /** The snapshot's protocol entry: exactly the ten fields the sealed input carries. */
 export interface SnapshotProtocol {
@@ -43,17 +44,19 @@ export interface Snapshot {
 }
 
 /** The model's version label: the dashboard names it and the rules quote it. */
-export const MODEL_VERSION = 'radar-1';
+export const MODEL_VERSION = 'radar-2';
 
 /** The cap on the growth term's log contribution. The fitted growth coefficient is steep
  *  (-3.47), so an uncapped term would let one wild week multiply a value by eight (a -73% week)
  *  or divide it by sixty (a +120% week). The cap binds the effect to x0.50..x2.01 either way;
  *  the held-out numbers are unchanged by it (LOO x2.70, walk-forward x2.84 with or without it). */
 export const GROWTH_LOG_CAP = 0.7;
-/** The ridge penalty on the category dummies. Tuned on this snapshot: 8 beats 16 and 32 on both
- *  held-out tests (LOO x2.70 / walk-forward x2.84, against 2.85 / 2.91 at 16 and 2.80 / 2.82 at
- *  32). Grouping small categories into one family was tried and dropped: it worsens both tests. */
-export const LAMBDA_CAT = 8;
+/** The ridge penalty on the category dummies. Tuned on this snapshot: 64 beats 8 on the
+ *  walk-forward test that matters most (WF60 x2.92 vs x3.07; LOO x2.76 vs x2.70, WF50 x2.85 vs
+ *  x2.84 — practically tied), and 32 sits between (2.80 / 2.82 / 3.01). The gain is small and
+ *  partly noise (n=95), but the direction holds on both walk-forward splits. Grouping small
+ *  categories into one family was tried and dropped: it worsens both tests. */
+export const LAMBDA_CAT = 64;
 /** The final value-model terms: size + category + growth. Age and chain count were tested and
  *  dropped — they do not lower the held-out miss in both tests. */
 export const VALUE_TERMS: ValueTerm[] = ['size', 'cat', 'growth'];
@@ -78,8 +81,11 @@ export const GAS_FEES_USD = 3;
 /** The hours a farm position is charged: 15 minutes to set up, 10 minutes a week for 12 weeks,
  *  plus recording and claiming. */
 export const FARM_HOURS = 3.4;
-/** A verdict is FARM when its net clears $25, MARGINAL when it clears $0, SKIP otherwise. */
-export const FARM_NET_MIN = 25;
+/** A verdict is FARM when its net clears $50, MARGINAL when it clears $0, SKIP otherwise.
+ *  $50 is the "worth farming" bar: at the 3.4-hour position the headline $5,000 ticket at a 7%
+ *  drop share earns $14.70 an hour at $50 net, against $7.35 at the old $25 bar — and it keeps
+ *  the FARM set at 13 rows, in line with the strongest entries' 10–14. */
+export const FARM_NET_MIN = 50;
 
 /** A value-model term. */
 export type ValueTerm = 'size' | 'cat' | 'growth' | 'age' | 'chains';

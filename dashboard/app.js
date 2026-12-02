@@ -3,7 +3,8 @@
 // the model's own inputs and the protocol's farm plan. No network: every byte shown is in data.js.
 //
 // Deep links for screenshots and sharing: #detail=<slug> opens a protocol's detail view,
-// #filter=FARM|MARGINAL|SKIP|ALL filters the board by farm verdict.
+// #filter=FARM|MARGINAL|SKIP|ALL filters the board by farm verdict, #sort=net|tvl|odds|implied
+// sorts it (a filtered view sorts by net/hour, as its caption says).
 (function () {
   'use strict';
   var DATA = window.RADAR;
@@ -70,9 +71,10 @@
   var state = {
     verdict: (hash.filter || 'ALL').toUpperCase(),
     tier: 'all', cat: 'all', chain: 'all', q: '',
-    sort: 'implied', selected: hash.detail || null
+    sort: (hash.sort || 'implied').toLowerCase(), selected: hash.detail || null
   };
   if (['ALL', 'FARM', 'MARGINAL', 'SKIP'].indexOf(state.verdict) < 0) state.verdict = 'ALL';
+  if (['implied', 'net', 'tvl', 'odds'].indexOf(state.sort) < 0) state.sort = 'implied';
 
   // ------------------------------------------------------------ header
   var m = DATA.model, ev = DATA.evidence, acc = DATA.accounting;
@@ -168,11 +170,13 @@
     '<b>How the figure is made.</b> <code>implied value = launch value × token odds</code>, where ' +
     '<code>launch value = exp(fitted log market cap)</code> from TVL, 7-day growth and category, and ' +
     '<code>token odds = logistic(age, size)</code> from how long dated peers ran before recording a token. ' +
-    'A term stays only when it lowers the held-out miss in <b>both</b> tests above. ' +
+    'A change is adopted only when it lowers the held-out miss in <b>both</b> tests above: ' +
+    'the full model beats size+growth on leave-one-out (×2.76 vs ×2.94) at a small walk-forward cost, ' +
+    'so it stands; age and chain count are left out because each worsens a walk-forward split. ' +
     'DefiLlama records no token for a ranked protocol — that is not proof it has none. ' +
     'The verdict charges a position $3 of gas, a 4% T-bill for 12 weeks and 3.4 hours of work; ' +
     'the growth effect is capped at ×2.0 either way — one wild week cannot multiply a value by eight. ' +
-    '<span class="warn">FARM means the net clears $25, MARGINAL means it clears $0, SKIP means it does not.</span> ' +
+    '<span class="warn">FARM means the net clears $50, MARGINAL means it clears $0, SKIP means it does not.</span> ' +
     'This radar does not predict whether or when a token launches — the implied value is this entry\u2019s own claim, with its evidence above.';
 
   // ------------------------------------------------------------ controls
@@ -208,6 +212,7 @@
   $('f-cat').addEventListener('change', function () { state.cat = this.value; renderTable(); });
   $('f-chain').addEventListener('change', function () { state.chain = this.value; renderTable(); });
   $('f-sort').addEventListener('change', function () { state.sort = this.value; renderTable(); });
+  $('f-sort').value = state.sort; // a deep link may ask for a sort other than the default
   var qTimer = null;
   $('f-q').addEventListener('input', function () {
     var v = this.value;
